@@ -11,7 +11,7 @@ total=0
 while read -r t; do
   [ -n "$t" ] || continue
   k=$(kib_of "$t"); total=$((total + k))
-  last=$(find "$t" -maxdepth 2 -type f -printf '%TY-%Tm-%Td\n' 2>/dev/null | sort | tail -1)
+  e=$(newest_epoch "$t"); last=""; [ -n "$e" ] && last=$(day_of "$e")
   printf '%s\t%8s  %8s  %8s  %8s  %s (%s)\n' "$k" "$(human "$k")" "$(human "$(kib_of "$t/debug")")" "$(human "$(kib_of "$t/release")")" \
     "$(human "$(kib_of "$t/debug/incremental")")" "${t%/target}" "${last:-?}"
 done < <(find_targets "${roots[@]}" | sort -u) | LC_ALL=C sort -rn | cut -f2-

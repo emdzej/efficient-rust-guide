@@ -28,9 +28,9 @@ act() { # path
   local k; k=$(kib_of "$1"); freed=$((freed + k))
   if [ $exec_ -eq 1 ]; then rm -rf -- "$1" && say "removed  $(human "$k")  $1"; else say "would remove  $(human "$k")  $1"; fi
 }
-newest_mtime_days() { # target dir -> days since the newest file within 2 levels
-  local t; t=$(find "$1" -maxdepth 2 -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
-  [ -n "$t" ] || { echo 99999; return; }
+newest_mtime_days() { # target dir -> whole days since the newest file; "unknown" if it has no files
+  local t; t=$(newest_epoch "$1")
+  [ -n "$t" ] || { echo unknown; return; }
   awk -v t="$t" -v n="$(date +%s)" 'BEGIN{printf "%d", (n-t)/86400}'
 }
 while read -r t; do
@@ -40,7 +40,8 @@ while read -r t; do
     continue
   fi
   age=$(newest_mtime_days "$t")
-  if [ "$age" -ge "$days" ] || [ $all -eq 1 ]; then act "$t"; else say "keep     ${age}d old  $t"; fi
+  if [ "$age" = unknown ]; then say "keep     age unknown  $t"
+  elif [ "$age" -ge "$days" ] || [ $all -eq 1 ]; then act "$t"; else say "keep     ${age}d old  $t"; fi
 done < <(find_targets "${roots[@]}" | sort -u)
 say
 [ $exec_ -eq 1 ] && say "freed about $(human "$freed")" || say "dry run: $(human "$freed") would be freed. Re-run with --execute."

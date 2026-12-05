@@ -20,3 +20,13 @@ find_targets() {
     if [ -f "$d/.rustc_info.json" ] || grep -qs 'cargo' "$d/CACHEDIR.TAG" 2>/dev/null; then printf '%s\n' "$d"; fi
   done
 }
+
+# Portable (GNU and BSD/macOS) modification times.
+# newest_epoch DIR -> newest file mtime (epoch seconds) within 2 levels; empty if there are no files.
+if stat -c %Y / >/dev/null 2>&1; then
+  newest_epoch() { find "$1" -maxdepth 2 -type f -exec stat -c %Y {} + 2>/dev/null | sort -n | tail -1; }
+else
+  newest_epoch() { find "$1" -maxdepth 2 -type f -exec stat -f %m {} + 2>/dev/null | sort -n | tail -1; }
+fi
+# day_of EPOCH -> YYYY-MM-DD
+day_of() { date -d "@$1" +%Y-%m-%d 2>/dev/null || date -r "$1" +%Y-%m-%d 2>/dev/null || echo "?"; }
