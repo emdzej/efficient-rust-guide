@@ -1,0 +1,27 @@
+# Paste into a workspace's root Cargo.toml. Only the profile tables matter; the rest is yours.
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+# Optional: compile dependencies with optimisation so tests/dev runs of heavy crates (crypto, parsers) are fast.
+# It costs one slower first build and nothing afterwards, because dependencies rarely rebuild.
+# opt-level = 2
+
+[profile.test]
+debug = "line-tables-only"
+
+# Smaller shipped binaries. Slower release builds; use for packaging, not for every CI run.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+# panic = "abort"   # only if nothing relies on unwinding (catch_unwind, tests that expect panics)
+
+# A middle profile: release speed without paying for LTO on every iteration.
+[profile.fast-release]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

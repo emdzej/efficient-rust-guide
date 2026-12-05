@@ -1,0 +1,21 @@
+# ~/.cargo/config.toml  (applies to every project of this user)
+#
+# Everything here is optional and independent. See docs/ for what each line buys and costs.
+
+[build]
+# Keep intermediate artifacts (compiled dependencies, incremental data) out of each project's target/.
+# Final binaries stay in target/. The cache can then be deleted or pruned in one place.
+build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
+
+# Uncomment to share ONE target dir between all checkouts of all projects. Builds then take a lock on it,
+# and two projects with different feature sets will keep invalidating each other. Prefer sccache (docs/04).
+# target-dir = "~/.cache/cargo-target"
+
+[profile.dev]
+debug = "line-tables-only"   # backtraces keep file:line; debugger loses locals. Use 0 if you never debug.
+
+[profile.dev.package."*"]
+debug = false                # third-party crates carry no debug info at all
+
+[profile.test]
+debug = "line-tables-only"

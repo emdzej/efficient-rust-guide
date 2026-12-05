@@ -1,0 +1,15 @@
+# Cache only what is worth caching: dependencies, not your own crates and not incremental data.
+name: ci
+on: [push, pull_request]
+env:
+  CARGO_INCREMENTAL: "0"             # incremental data is large and useless on a fresh runner
+  CARGO_PROFILE_DEV_DEBUG: "line-tables-only"
+  CARGO_PROFILE_TEST_DEBUG: "line-tables-only"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2     # keys on Cargo.lock + toolchain, drops workspace crates, caps stale entries
+      - run: cargo test --workspace
